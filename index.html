@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AIMCS | Certificate Verification & Student Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #f0f4ff 0%, #e9eefa 100%);
+            min-height: 100vh;
+            color: #1e2a5e;
+        }
+        .app-container { max-width: 1300px; margin: 0 auto; padding: 1.5rem; }
+        
+        /* Header */
+        .hero-header {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .logo-area { display: flex; align-items: center; gap: 1rem; }
+        .logo-img { width: 70px; height: 70px; object-fit: contain; border-radius: 50%; background: white; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .brand-text h1 { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #1e3c72, #2b4c7c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .tagline { font-size: 0.9rem; font-weight: 500; color: #4b6b9f; border-left: 3px solid #2b6e9e; padding-left: 0.8rem; margin-top: 0.2rem; }
+        .header-badge { background: #ecf7ff; padding: 0.5rem 1.2rem; border-radius: 40px; font-size: 0.85rem; font-weight: 600; color: #0066b4; }
+        
+        /* Tabs */
+        .tabs-wrapper {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(0,0,0,0.05);
+            padding-bottom: 0.5rem;
+        }
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #2c3e66;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tab-btn.active { background: #1e4a76; color: white; box-shadow: 0 8px 18px rgba(30,74,118,0.2); }
+        .tab-btn:hover:not(.active) { background: #eef2ff; transform: translateY(-2px); }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 1.8rem;
+            padding: 2rem;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+        .card h2 { font-size: 1.6rem; margin-bottom: 0.75rem; font-weight: 700; }
+        .card p { color: #4a5568; margin-bottom: 1.2rem; }
+        input, select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 1rem;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            font-family: inherit;
+        }
+        input:focus { outline: none; border-color: #1e4a76; box-shadow: 0 0 0 3px rgba(30,74,118,0.1); }
+        button {
+            background: #1e4a76;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover { background: #0f3a5c; transform: scale(0.98); }
+        .verification-badge { padding: 1rem; border-radius: 1.2rem; margin-top: 1rem; text-align: center; }
+        .verified { background: #e0f2e9; color: #1f6e43; border-left: 5px solid #2e9c6b; }
+        .invalid { background: #ffe6e5; color: #b91c1c; border-left: 5px solid #dc2626; }
+        .event-list { list-style: none; margin-top: 1rem; }
+        .event-item {
+            background: #f8fafc;
+            margin: 0.75rem 0;
+            padding: 1rem;
+            border-radius: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .contact-info { background: #f1f5fe; border-radius: 1.5rem; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .email-link { background: white; padding: 0.5rem 1rem; border-radius: 40px; text-decoration: none; font-weight: 500; color: #1e4a76; }
+        footer { text-align: center; margin-top: 3rem; padding: 1.5rem; font-size: 0.85rem; color: #5a6e8a; border-top: 1px solid rgba(0,0,0,0.05); }
+        
+        /* Modal popup */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: visible;
+            opacity: 1;
+            transition: all 0.3s;
+        }
+        .modal-overlay.hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+        .modal-card {
+            background: white;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            position: relative;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+        }
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            font-size: 1.6rem;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+        }
+        .certificate-preview { background: #fef9e6; border-radius: 1.2rem; padding: 1.2rem; margin: 1rem 0; text-align: center; }
+        .zoom-area { display: flex; justify-content: flex-end; margin-top: 10px; }
+        .zoom-icon { background: #1e4a76; color: white; border-radius: 50%; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .highlight-code { background: #ffec9f; padding: 6px 12px; border-radius: 40px; font-weight: 800; color: #aa6f00; display: inline-block; margin-top: 12px; }
+        .tab-pane { display: none; }
+        .active-pane { display: block; }
+        @media (max-width: 680px) { .hero-header { flex-direction: column; text-align: center; } .logo-area { justify-content: center; } }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="hero-header">
+        <div class="logo-area">
+            <img src="aimcs circle logo new.jpeg" alt="AIMCS Logo" class="logo-img" onerror="this.src='https://via.placeholder.com/70x70?text=AIMCS'">
+            <div class="brand-text">
+                <h1>AIMCS</h1>
+                <div class="tagline">Lead with Intelligence</div>
+            </div>
+        </div>
+        <div class="header-badge"><i class="fas fa-shield-alt"></i> Official Verification Portal</div>
+    </div>
+
+    <div class="tabs-wrapper">
+        <button class="tab-btn active" data-tab="student"><i class="fas fa-user-graduate"></i> Student Portal</button>
+        <button class="tab-btn" data-tab="verifier"><i class="fas fa-check-circle"></i> Verify Certificate</button>
+        <button class="tab-btn" data-tab="admin"><i class="fas fa-calendar-alt"></i> Events Tracker</button>
+        <button class="tab-btn" data-tab="contact"><i class="fas fa-envelope"></i> Contact</button>
+        <button class="tab-btn" data-tab="privacy"><i class="fas fa-lock"></i> Privacy & Ethics</button>
+    </div>
+
+    <!-- Student Tab -->
+    <div id="studentTab" class="tab-pane active-pane">
+        <div class="card">
+            <h2><i class="fas fa-id-card"></i> Student Dashboard</h2>
+            <p>Enter your AIMCS Student ID to see all events you've attended (with dates, descriptions, and certificate IDs).</p>
+            <input type="text" id="studentIdInput" placeholder="e.g., AIMCS001" autocomplete="off">
+            <button id="fetchStudentBtn"><i class="fas fa-search"></i> Show my events</button>
+            <div id="studentResultArea"></div>
+        </div>
+    </div>
+
+    <!-- Verifier Tab -->
+    <div id="verifierTab" class="tab-pane">
+        <div class="card">
+            <h2><i class="fas fa-fingerprint"></i> Certificate Verification</h2>
+            <p>Enter the unique Certificate ID printed on the AIMCS certificate.</p>
+            <input type="text" id="certIdInput" placeholder="e.g., AIMCS-CERT-001">
+            <button id="verifyBtn"><i class="fas fa-shield-alt"></i> Verify Now</button>
+            <div id="verifyResultArea"></div>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-info-circle"></i> About AIMCS Verification</h3>
+            <p>This portal provides real-time validation of certificates issued by the Association for Intelligence in Medicine and Clinical Skills. Each certificate ID is unique and linked to an official event.</p>
+        </div>
+    </div>
+
+    <!-- Admin / Events Tracker Tab -->
+    <div id="adminTab" class="tab-pane">
+        <div class="card">
+            <h2><i class="fas fa-chart-line"></i> All Events & Attendance</h2>
+            <p>Overview of every AIMCS workshop, symposium, and training session.</p>
+            <div id="eventsSummaryArea"><i class="fas fa-spinner fa-pulse"></i> Loading events...</div>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-database"></i> Registered Students</h3>
+            <p>Total students in AIMCS database: <strong id="totalStudentsCount">--</strong></p>
+            <button id="refreshAdminBtn"><i class="fas fa-sync-alt"></i> Refresh Data</button>
+        </div>
+    </div>
+
+    <!-- Contact Tab -->
+    <div id="contactTab" class="tab-pane">
+        <div class="card">
+            <h2><i class="fas fa-headset"></i> Get in Touch</h2>
+            <p>For any issue regarding certificate verification, attendance, or student records, please email us.</p>
+            <div class="contact-info">
+                <i class="fas fa-envelope fa-2x" style="color:#1e4a76;"></i>
+                <div>
+                    <strong>Official AIMCS Support</strong><br>
+                    <a href="mailto:aimcs.info@gmail.com" class="email-link"><i class="fas fa-paper-plane"></i> aimcs.info@gmail.com</a>
+                </div>
+            </div>
+            <p style="margin-top: 1rem;">We respond within 48 hours. Include your Student ID or Certificate ID for faster assistance.</p>
+        </div>
+    </div>
+
+    <!-- Privacy & Ethics Tab -->
+    <div id="privacyTab" class="tab-pane">
+        <div class="card">
+            <h2><i class="fas fa-shield-alt"></i> Privacy Policy & Ethical Code</h2>
+            <p><strong>Last updated:</strong> April 2026</p>
+            <p><strong>1. Data Collection:</strong> AIMCS only stores Student ID, Name, Email, event attendance, and certificate IDs. No sensitive medical or financial data is collected.</p>
+            <p><strong>2. Use of Data:</strong> Your information is used solely for certificate verification, event tracking, and internal AIMCS analytics. We never sell or share personal data with third parties.</p>
+            <p><strong>3. Verification Integrity:</strong> Each certificate ID is unique and recorded in our immutable Google Sheets ledger. Any tampering attempt is detectable.</p>
+            <p><strong>4. Ethical Standards:</strong> AIMCS follows the <strong>Code of Ethics for Medical Intelligence</strong> – transparency, fairness, and non-discrimination. All events are conducted under strict academic integrity.</p>
+            <p><strong>5. Your Rights:</strong> You may request deletion of your data by emailing <a href="mailto:aimcs.info@gmail.com">aimcs.info@gmail.com</a>. Verification records may be retained for audit purposes.</p>
+            <p><strong>6. Official Verification Codes:</strong> All AIMCS certificates contain a 12‑character alphanumeric code. Verifiers can check authenticity in the "Verify Certificate" tab.</p>
+            <p><i class="fas fa-check-circle" style="color:#2e9c6b;"></i> This system complies with general data protection principles for student‑run non‑profit organizations.</p>
+            <hr>
+            <p><strong>🔍 Verification code sample format:</strong> AIMCS-CERT-XXX (where XXX is a sequential or unique number). Each code is linked to an event and student in our database.</p>
+        </div>
+    </div>
+
+    <footer>
+        <i class="fas fa-code-branch"></i> System build and developed by Rushikesh Patil <br>
+        © 2026 AIMCS — Association for Intelligence in Medicine and Clinical Skills | Lead with Intelligence
+    </footer>
+</div>
+
+<!-- Welcome Modal (popup) -->
+<div id="welcomeModal" class="modal-overlay">
+    <div class="modal-card">
+        <button class="close-modal" id="closeModalBtn"><i class="fas fa-times"></i></button>
+        <h3><i class="fas fa-graduation-cap"></i> How to verify AIMCS certificates</h3>
+        <ul>
+            <li><strong>Step 1:</strong> Go to the <strong>Verify Certificate</strong> tab.</li>
+            <li><strong>Step 2:</strong> Enter the Certificate ID from the AIMCS certificate.</li>
+            <li><strong>Step 3:</strong> Click "Verify Now" – green means valid, red means invalid.</li>
+            <li><strong>Step 4:</strong> For any discrepancy, contact AIMCS via email.</li>
+        </ul>
+        <div class="certificate-preview">
+            <div><i class="fas fa-award fa-2x"></i></div>
+            <p><strong>Sample Certificate</strong><br>Event: Clinical Skills Workshop<br>Certificate ID: <span class="highlight-code">AIMCS-CERT-001</span></p>
+            <div class="zoom-area">
+                <div class="zoom-icon" id="zoomSampleBtn"><i class="fas fa-search-plus"></i> Zoom</div>
+            </div>
+        </div>
+        <p style="font-size:0.8rem;">✅ This popup shows verification steps.</p>
+    </div>
+</div>
+
+<script>
+    // ======================== IMPORTANT: REPLACE WITH YOUR APPS SCRIPT URL ========================
+    // After deploying your Google Apps Script (see instructions below), copy the URL and paste it here.
+    const API_BASE = "https://script.google.com/macros/s/AKfycbx0viPhAiOEv7_3FYNrNAtl9z2RgF_icIdzxJBvTkD56Guq0NKv4mI7pGYLP-rC9WUsbg/exec";   // <--- CHANGE THIS
+    
+    // Example: const API_BASE = "https://script.google.com/macros/s/ABCDE12345/exec";
+    // ==============================================================================================
+
+    async function fetchSheet(sheetName) {
+        try {
+            const response = await fetch(`${API_BASE}?sheet=${sheetName}`);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+        } catch (error) {
+            console.error(`Error fetching ${sheetName}:`, error);
+            return [];
+        }
+    }
+
+    async function loadStudentData() {
+        const studentId = document.getElementById('studentIdInput').value.trim();
+        const resultDiv = document.getElementById('studentResultArea');
+        if (!studentId) {
+            resultDiv.innerHTML = '<div class="verification-badge invalid">❌ Please enter your Student ID.</div>';
+            return;
+        }
+        resultDiv.innerHTML = '<div class="verification-badge"><i class="fas fa-spinner fa-pulse"></i> Fetching your records...</div>';
+        try {
+            const [students, events] = await Promise.all([fetchSheet("Students"), fetchSheet("EventsAttended")]);
+            const student = students.find(s => s.StudentID === studentId);
+            if (!student) {
+                resultDiv.innerHTML = '<div class="verification-badge invalid">❌ Student ID not found. Please contact AIMCS.</div>';
+                return;
+            }
+            const myEvents = events.filter(e => e.StudentID === studentId);
+            if (myEvents.length === 0) {
+                resultDiv.innerHTML = `<div class="verification-badge verified">✅ Welcome ${student.StudentName}. You have not yet attended any AIMCS events.</div>`;
+                return;
+            }
+            let html = `<div class="verification-badge verified"><i class="fas fa-check-circle"></i> Welcome ${student.StudentName} (${student.Email || "email not provided"})</div>`;
+            html += `<h3><i class="fas fa-calendar-alt"></i> Events you attended:</h3><ul class="event-list">`;
+            for (let ev of myEvents) {
+                html += `
+                    <li class="event-item">
+                        <div>
+                            <strong>🏆 ${ev.EventName}</strong><br>
+                            📖 ${ev.EventDescription || "No description"}<br>
+                            📅 ${ev.EventDate || "Date not specified"}<br>
+                            🎫 Certificate ID: ${ev.CertificateID || "Pending"}
+                        </div>
+                        <span>✓ Verified</span>
+                    </li>
+                `;
+            }
+            html += `</ul>`;
+            resultDiv.innerHTML = html;
+        } catch (err) {
+            resultDiv.innerHTML = '<div class="verification-badge invalid">⚠️ Error loading data. Please try again later.</div>';
+            console.error(err);
+        }
+    }
+
+    async function verifyCertificate() {
+        const certId = document.getElementById('certIdInput').value.trim();
+        const resultDiv = document.getElementById('verifyResultArea');
+        if (!certId) {
+            resultDiv.innerHTML = '<div class="verification-badge invalid">❌ Please enter a Certificate ID.</div>';
+            return;
+        }
+        resultDiv.innerHTML = '<div class="verification-badge"><i class="fas fa-spinner fa-pulse"></i> Verifying...</div>';
+        try {
+            const events = await fetchSheet("EventsAttended");
+            const found = events.find(e => e.CertificateID && e.CertificateID.toLowerCase() === certId.toLowerCase());
+            if (found) {
+                // Also fetch student name from Students sheet
+                const students = await fetchSheet("Students");
+                const student = students.find(s => s.StudentID === found.StudentID);
+                resultDiv.innerHTML = `
+                    <div class="verification-badge verified">
+                        <i class="fas fa-check-double"></i> ✅ VALID CERTIFICATE<br><br>
+                        <strong>Certificate ID:</strong> ${found.CertificateID}<br>
+                        <strong>Student:</strong> ${student ? student.StudentName : found.StudentID}<br>
+                        <strong>Event:</strong> ${found.EventName}<br>
+                        <strong>Date:</strong> ${found.EventDate || "Not recorded"}<br>
+                        <strong>Issued by:</strong> AIMCS (Association for Intelligence in Medicine and Clinical Skills)<br>
+                        <span style="display:inline-block; background:#e9f0fe; padding:5px 12px; border-radius:40px; margin-top:10px;">🔒 Verified on official ledger</span>
+                    </div>`;
+            } else {
+                resultDiv.innerHTML = `<div class="verification-badge invalid"><i class="fas fa-ban"></i> ❌ Invalid or unknown Certificate ID. This certificate is not registered with AIMCS.</div>`;
+            }
+        } catch (err) {
+            resultDiv.innerHTML = '<div class="verification-badge invalid">Verification error. Try again.</div>';
+        }
+    }
+
+    async function loadEventsSummary() {
+        const eventsDiv = document.getElementById('eventsSummaryArea');
+        const totalSpan = document.getElementById('totalStudentsCount');
+        try {
+            const [students, events] = await Promise.all([fetchSheet("Students"), fetchSheet("EventsAttended")]);
+            totalSpan.innerText = students.length;
+            if (events.length === 0) {
+                eventsDiv.innerHTML = '<div>No events recorded yet. Add rows to the EventsAttended sheet.</div>';
+                return;
+            }
+            const eventMap = new Map();
+            events.forEach(ev => {
+                const name = ev.EventName;
+                if (name) eventMap.set(name, (eventMap.get(name) || 0) + 1);
+            });
+            let html = `<h3><i class="fas fa-chart-simple"></i> Event Attendance Stats</h3><ul class="event-list">`;
+            for (let [eventName, count] of eventMap.entries()) {
+                html += `<li class="event-item"><span><i class="fas fa-microphone-alt"></i> ${eventName}</span><span>${count} student(s) attended</span></li>`;
+            }
+            html += `</ul>`;
+            eventsDiv.innerHTML = html;
+        } catch (err) {
+            eventsDiv.innerHTML = '<div class="invalid">Failed to load events.</div>';
+        }
+    }
+
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panes = {
+        student: document.getElementById('studentTab'),
+        verifier: document.getElementById('verifierTab'),
+        admin: document.getElementById('adminTab'),
+        contact: document.getElementById('contactTab'),
+        privacy: document.getElementById('privacyTab')
+    };
+    function activateTab(tabId) {
+        Object.keys(panes).forEach(key => { panes[key].style.display = 'none'; panes[key].classList.remove('active-pane'); });
+        panes[tabId].style.display = 'block';
+        panes[tabId].classList.add('active-pane');
+        tabBtns.forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.getAttribute('data-tab') === tabId) btn.classList.add('active');
+        });
+        if (tabId === 'admin') loadEventsSummary();
+    }
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => { activateTab(btn.getAttribute('data-tab')); });
+    });
+    activateTab('student');
+
+    document.getElementById('fetchStudentBtn').addEventListener('click', loadStudentData);
+    document.getElementById('verifyBtn').addEventListener('click', verifyCertificate);
+    document.getElementById('refreshAdminBtn').addEventListener('click', loadEventsSummary);
+    document.getElementById('studentIdInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') loadStudentData(); });
+    document.getElementById('certIdInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') verifyCertificate(); });
+
+    // Modal close and zoom
+    const modal = document.getElementById('welcomeModal');
+    document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+    let zoomed = false;
+    const sampleDiv = document.querySelector('.certificate-preview');
+    document.getElementById('zoomSampleBtn').addEventListener('click', () => {
+        if (zoomed) { sampleDiv.style.transform = 'scale(1)'; zoomed = false; } 
+        else { sampleDiv.style.transform = 'scale(1.05)'; zoomed = true; }
+    });
+    loadEventsSummary();
+</script>
+</body>
+</html>
